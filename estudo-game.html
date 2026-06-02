@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstudoQuest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+  :root{--bg:#0f0f1a;--surface:#1a1a2e;--surface2:#16213e;--accent1:#e94560;--accent2:#f5a623;--accent3:#0f3460;--accent4:#53d8fb;--green:#4ade80;--text:#e8e8f0;--muted:#7070a0;--radius:16px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 30% 50%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(1px 1px at 60% 15%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 80% 70%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(2px 2px at 20% 75%,rgba(83,216,251,.2) 0%,transparent 100%),radial-gradient(2px 2px at 70% 30%,rgba(233,69,96,.15) 0%,transparent 100%);pointer-events:none;z-index:0;}
+  .screen{display:none;min-height:100vh;position:relative;z-index:1;}
+  .screen.active{display:flex;flex-direction:column;}
+  #home{align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:32px;}
+  .logo-wrap{animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  .logo-icon{font-size:80px;}.logo-title{font-size:48px;font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,var(--accent4),var(--accent1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .logo-sub{font-size:16px;color:var(--muted);margin-top:4px;font-family:'Space Mono',monospace;}
+  .home-btns{display:flex;flex-direction:column;gap:14px;width:100%;max-width:320px;}
+  .btn{padding:16px 28px;border:none;border-radius:var(--radius);font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+  .btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:.15s;}
+  .btn:hover::after{background:rgba(255,255,255,.1);}.btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent1),#c0392b);color:white;box-shadow:0 8px 24px rgba(233,69,96,.4);}
+  .btn-secondary{background:linear-gradient(135deg,var(--accent3),#1a4a8a);color:white;border:1px solid rgba(83,216,251,.3);}
+  .btn-success{background:linear-gradient(135deg,#16a34a,#15803d);color:white;}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(112,112,160,.3);font-size:15px;}
+  .btn-sm{padding:6px 14px;font-size:13px;border-radius:8px;}
+  #admin{padding:0;flex-direction:column;}
+  .admin-header{background:var(--surface);border-bottom:1px solid rgba(83,216,251,.15);padding:16px 24px;display:flex;align-items:center;gap:12px;}
+  .admin-header h2{font-size:20px;font-weight:800;}
+  .admin-body{padding:24px;flex:1;overflow-y:auto;}
+  .form-group{margin-bottom:20px;}
+  .form-label{display:block;font-size:13px;font-weight:700;color:var(--accent4);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-family:'Space Mono',monospace;}
+  .form-input,.form-select,.form-textarea{width:100%;padding:12px 16px;background:var(--surface2);border:1px solid rgba(83,216,251,.2);border-radius:10px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;outline:none;transition:border-color .2s;}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent4);}
+  .form-textarea{min-height:100px;resize:vertical;}.form-select option{background:var(--surface2);}
+  .card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+  .bimestre-card{border-left:3px solid var(--accent4);}
+  .bimestre-title{font-size:16px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;justify-content:space-between;}
+  .bimestre-topics{font-size:13px;color:var(--muted);line-height:1.6;}
+  #levels{align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:24px;}
+  .levels-grid{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px;}
+  .level-btn{padding:20px 24px;border-radius:var(--radius);border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;display:flex;align-items:center;gap:16px;transition:all .2s;text-align:left;}
+  .level-btn:hover{transform:translateX(6px);}.level-btn:active{transform:scale(.97);}
+  .level-easy{background:linear-gradient(135deg,#166534,#14532d);border:1px solid #4ade80;color:#4ade80;}
+  .level-medium{background:linear-gradient(135deg,#92400e,#78350f);border:1px solid var(--accent2);color:var(--accent2);}
+  .level-hard{background:linear-gradient(135deg,#7f1d1d,#6b0f0f);border:1px solid var(--accent1);color:var(--accent1);}
+  .level-icon{font-size:32px;}.level-info{flex:1;}.level-name{font-size:20px;}.level-desc{font-size:13px;opacity:.7;font-weight:600;margin-top:2px;}
+  #bimestre-select{padding:24px 20px;gap:12px;}
+  .bimestre-option{background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:18px 20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;width:100%;max-width:400px;}
+  .bimestre-option:hover{border-color:var(--accent4);background:rgba(83,216,251,.05);}
+  #game{flex-direction:column;}
+  .game-header{background:var(--surface);padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;}
+  .game-progress-bar{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+  .game-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent4),var(--accent1));border-radius:4px;transition:width .5s ease;}
+  .game-score-badge{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.3);color:var(--accent2);padding:4px 12px;border-radius:20px;font-weight:800;font-size:15px;font-family:'Space Mono',monospace;}
+  .game-q-count{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;white-space:nowrap;}
+  .game-body{flex:1;padding:24px 20px;max-width:640px;margin:0 auto;width:100%;}
+  .question-card{background:var(--surface);border-radius:20px;padding:28px 24px;margin-bottom:24px;border:1px solid rgba(255,255,255,.06);animation:slideIn .3s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .q-subject-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Space Mono',monospace;margin-bottom:14px;}
+  .q-text{font-size:18px;font-weight:700;line-height:1.5;}
+  .options-list{display:flex;flex-direction:column;gap:10px;}
+  .option-btn{padding:16px 20px;background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;text-align:left;display:flex;align-items:center;gap:12px;}
+  .option-btn:hover:not(:disabled){border-color:var(--accent4);background:rgba(83,216,251,.07);}
+  .option-btn.correct{background:rgba(74,222,128,.15);border-color:var(--green);color:var(--green);}
+  .option-btn.wrong{background:rgba(233,69,96,.15);border-color:var(--accent1);color:var(--accent1);}
+  .option-btn:disabled{cursor:not-allowed;}
+  .option-letter{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;font-family:'Space Mono',monospace;flex-shrink:0;}
+  .feedback-box{padding:16px 20px;border-radius:12px;margin-top:16px;font-size:15px;font-weight:600;line-height:1.5;animation:popIn .3s ease;}
+  @keyframes popIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+  .feedback-correct{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#86efac;}
+  .feedback-wrong{background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.3);color:#fca5a5;}
+  .next-btn-wrap{display:flex;justify-content:flex-end;margin-top:16px;}
+  #result{align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:24px;}
+  .result-emoji{font-size:80px;animation:bounce .6s ease;}
+  @keyframes bounce{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+  .result-title{font-size:32px;font-weight:900;}
+  .result-score-big{font-size:64px;font-weight:900;font-family:'Space Mono',monospace;background:linear-gradient(135deg,var(--accent2),var(--accent1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .result-detail{color:var(--muted);font-size:16px;}.result-stars{font-size:40px;letter-spacing:4px;}
+  .result-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:280px;}
+  .loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 20px;text-align:center;}
+  .spinner{width:48px;height:48px;border:4px solid rgba(83,216,251,.2);border-top-color:var(--accent4);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{color:var(--muted);font-size:16px;}
+  .error-box{background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.3);border-radius:12px;padding:16px 20px;color:#fca5a5;font-size:14px;margin-top:16px;}
+  .back-btn{background:transparent;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:4px;transition:color .2s;line-height:1;}
+  .back-btn:hover{color:var(--text);}
+  .section-title{font-size:22px;font-weight:900;margin-bottom:16px;}
+  .divider{height:1px;background:rgba(255,255,255,.06);margin:20px 0;}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+  .empty-icon{font-size:48px;margin-bottom:12px;}
+  .admin-pin-wrap{max-width:320px;margin:0 auto;text-align:center;padding:40px 20px;}
+  .star-burst{position:fixed;pointer-events:none;font-size:24px;z-index:999;animation:starFly 1s ease forwards;}
+  @keyframes starFly{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(1.5);}}
+  /* PDF */
+  .pdf-drop-zone{display:block;border:2px dashed rgba(83,216,251,.3);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(83,216,251,.03);}
+  .pdf-drop-zone:hover,.pdf-drop-zone.drag-over{border-color:var(--accent4);background:rgba(83,216,251,.08);}
+  .pdf-file-row{display:flex;align-items:center;gap:10px;background:rgba(83,216,251,.1);border:1px solid rgba(83,216,251,.3);border-radius:10px;padding:10px 14px;margin-top:12px;}
+  .pdf-file-row span{flex:1;font-size:14px;font-weight:700;color:var(--accent4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pdf-remove-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px;}
+  .pdf-remove-btn:hover{color:var(--accent1);}
+  .processing-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--accent2);margin-top:8px;}
+  .or-divider{display:flex;align-items:center;gap:12px;margin:16px 0;}
+  .or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+  .or-divider span{font-size:13px;color:var(--muted);font-weight:700;}
+  .src-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;margin-left:6px;vertical-align:middle;}
+  .src-pdf{background:rgba(233,69,96,.15);color:#fca5a5;}
+  .src-manual{background:rgba(83,216,251,.15);color:var(--accent4);}
+  .pending-item{background:var(--surface2);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="logo-wrap">
+    <div class="logo-icon">🚀</div>
+    <div class="logo-title">EstudoQuest</div>
+    <div class="logo-sub">8º ano · Bernoulli</div>
+  </div>
+  <div class="home-btns">
+    <button class="btn btn-primary" onclick="goTo('bimestre-select')">⚡ Jogar Agora</button>
+    <button class="btn btn-secondary" onclick="goToAdmin()">🔧 Painel da Mãe</button>
+  </div>
+</div>
+
+<!-- ADMIN PIN -->
+<div id="admin-pin" class="screen">
+  <div class="admin-pin-wrap">
+    <div style="font-size:48px;margin-bottom:16px">🔐</div>
+    <div style="font-size:22px;font-weight:800;margin-bottom:8px">Área Restrita</div>
+    <div style="color:var(--muted);font-size:14px;margin-bottom:24px">Digite o PIN para acessar o painel</div>
+    <div class="form-group">
+      <input type="password" class="form-input" id="pin-input" placeholder="PIN (padrão: 1234)" maxlength="4" style="text-align:center;font-size:24px;letter-spacing:8px;">
+    </div>
+    <div id="pin-error" class="error-box" style="display:none">PIN incorreto. Tente novamente.</div>
+    <div style="display:flex;gap:12px;margin-top:16px">
+      <button class="btn btn-ghost" style="flex:1" onclick="goTo('home')">← Voltar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="checkPin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="screen">
+  <div class="admin-header">
+    <button class="back-btn" onclick="goTo('home')">←</button>
+    <h2>🔧 Painel da Mãe</h2>
+  </div>
+  <div class="admin-body">
+    <div class="section-title">Adicionar Conteúdos do Bimestre</div>
+    <div class="card">
+
+      <div class="form-group">
+        <label class="form-label">Bimestre</label>
+        <select class="form-select" id="admin-bimestre">
+          <option>1º Bimestre</option><option>2º Bimestre</option>
+          <option>3º Bimestre</option><option>4º Bimestre</option>
+        </select>
+      </div>
+
+      <!-- PDF -->
+      <div class="form-group">
+        <label class="form-label">📄 Upload do PDF da Escola</label>
+        <label for="pdf-input" class="pdf-drop-zone" id="drop-zone">
+          <div style="font-size:36px;margin-bottom:8px">📑</div>
+          <div style="font-size:15px;font-weight:700;color:var(--accent4)">Clique para selecionar o PDF</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px">PDF único com todos os conteúdos do bimestre</div>
+        </label>
+        <input type="file" id="pdf-input" accept=".pdf" style="display:none" onchange="handlePdf(event)">
+        <div id="pdf-file-row" style="display:none"></div>
+        <div id="pdf-processing" style="display:none;text-align:center">
+          <div class="processing-badge"><div class="spinner" style="width:16px;height:16px;border-width:2px"></div> Extraindo conteúdo com IA...</div>
+        </div>
+        <div id="pdf-ok" style="display:none;margin-top:8px;font-size:13px;color:var(--green);font-weight:700">✅ PDF processado! Matérias adicionadas abaixo.</div>
+      </div>
+
+      <div class="or-divider"><span>OU adicione manualmente</span></div>
+
+      <!-- MANUAL -->
+      <div class="form-group">
+        <label class="form-label">Matéria</label>
+        <input type="text" class="form-input" id="admin-subject" placeholder="Ex: Matemática, Português, Ciências...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tópicos / Conteúdos</label>
+        <textarea class="form-textarea" id="admin-topics" placeholder="Cole ou digite os conteúdos aqui...&#10;Ex:&#10;- Frações e operações&#10;- Números decimais (pág. 45-52)"></textarea>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-bottom:4px" onclick="addManual()">➕ Adicionar Matéria</button>
+
+      <!-- PENDING -->
+      <div id="pending-section" style="display:none">
+        <div class="divider"></div>
+        <div style="font-size:14px;font-weight:800;color:var(--accent2);margin-bottom:10px">📋 Conteúdos a salvar:</div>
+        <div id="pending-list"></div>
+        <button class="btn btn-success" style="width:100%;margin-top:4px" onclick="saveAll()">✅ Salvar Tudo no Bimestre</button>
+      </div>
+
+      <div id="save-ok" style="display:none;text-align:center;color:#4ade80;margin-top:12px;font-weight:700">✅ Salvo com sucesso!</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title">Conteúdos Cadastrados</div>
+    <div id="content-list"></div>
+  </div>
+</div>
+
+<!-- BIMESTRE SELECT -->
+<div id="bimestre-select" class="screen">
+  <div class="admin-header">
+    <button class="back-btn" onclick="goTo('home')">←</button>
+    <h2>📚 Escolha o Bimestre</h2>
+  </div>
+  <div style="padding:24px;flex:1;display:flex;flex-direction:column;align-items:center;gap:12px" id="bimestre-options"></div>
+</div>
+
+<!-- LEVEL SELECT -->
+<div id="levels" class="screen" style="align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:24px">
+  <div style="width:100%;max-width:400px;display:flex;gap:12px">
+    <button class="back-btn" onclick="goTo('bimestre-select')">←</button>
+    <span style="font-size:16px;color:var(--muted);align-self:center">Escolha a dificuldade</span>
+  </div>
+  <div style="font-size:28px;font-weight:900">Qual nível? 🎯</div>
+  <div style="color:var(--muted);font-size:15px" id="level-bimestre-label"></div>
+  <div class="levels-grid">
+    <button class="level-btn level-easy" onclick="startGame('easy')">
+      <span class="level-icon">🌱</span>
+      <div class="level-info"><div class="level-name">Fácil</div><div class="level-desc">Conceitos básicos · 5 questões</div></div>
+    </button>
+    <button class="level-btn level-medium" onclick="startGame('medium')">
+      <span class="level-icon">⚡</span>
+      <div class="level-info"><div class="level-name">Médio</div><div class="level-desc">Aplicação e raciocínio · 7 questões</div></div>
+    </button>
+    <button class="level-btn level-hard" onclick="startGame('hard')">
+      <span class="level-icon">🔥</span>
+      <div class="level-info"><div class="level-name">Difícil</div><div class="level-desc">Como na prova · 10 questões</div></div>
+    </button>
+  </div>
+  <button class="btn btn-ghost" style="max-width:200px" onclick="goTo('bimestre-select')">← Voltar</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="confirmQuit()">✕</button>
+    <div class="game-progress-bar"><div class="game-progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="game-q-count" id="q-count">1/5</div>
+    <div class="game-score-badge" id="score-badge">⭐ 0</div>
+  </div>
+  <div class="game-body" id="game-body">
+    <div class="loading-screen"><div class="spinner"></div><div class="loading-text">Gerando questões com IA...</div></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen" style="align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:24px">
+  <div class="result-emoji" id="result-emoji">🏆</div>
+  <div class="result-title" id="result-title">Incrível!</div>
+  <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+  <div class="result-score-big" id="result-score">10/10</div>
+  <div class="result-detail" id="result-detail"></div>
+  <div class="result-btns">
+    <button class="btn btn-primary" onclick="startGame(currentLevel)">🔄 Jogar de novo</button>
+    <button class="btn btn-secondary" onclick="goTo('levels')">📊 Mudar nível</button>
+    <button class="btn btn-ghost" onclick="goTo('home')">🏠 Início</button>
+  </div>
+</div>
+
+<script>
+let contents = JSON.parse(localStorage.getItem('estudoquest_v2') || '[]');
+let currentBimestre = null, currentLevel = 'easy';
+let questions = [], currentQ = 0, score = 0, answered = false;
+let pendingItems = [];
+let pdfBase64 = null;
+
+// NAV
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'bimestre-select') renderBimestreOptions();
+}
+function goToAdmin() {
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-error').style.display = 'none';
+  goTo('admin-pin');
+}
+function checkPin() {
+  if (document.getElementById('pin-input').value === '1234') {
+    pendingItems = []; renderPending(); renderContentList(); goTo('admin');
+  } else {
+    document.getElementById('pin-error').style.display = 'block';
+  }
+}
+document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPin(); });
+
+// PDF
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type === 'application/pdf') processPdfFile(f);
+});
+
+function handlePdf(e) {
+  const f = e.target.files[0];
+  if (f) processPdfFile(f);
+}
+
+function processPdfFile(file) {
+  const row = document.getElementById('pdf-file-row');
+  row.style.display = 'flex';
+  row.className = 'pdf-file-row';
+  row.innerHTML = `<span>📄 ${file.name}</span><button class="pdf-remove-btn" onclick="removePdf()">✕</button>`;
+  document.getElementById('pdf-ok').style.display = 'none';
+
+  const reader = new FileReader();
+  reader.onload = async e => {
+    pdfBase64 = e.target.result.split(',')[1];
+    await extractPdf();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePdf() {
+  pdfBase64 = null;
+  document.getElementById('pdf-input').value = '';
+  document.getElementById('pdf-file-row').style.display = 'none';
+  document.getElementById('pdf-processing').style.display = 'none';
+  document.getElementById('pdf-ok').style.display = 'none';
+  pendingItems = pendingItems.filter(p => p.src !== 'pdf');
+  renderPending();
+}
+
+async function extractPdf() {
+  const bimestre = document.getElementById('admin-bimestre').value;
+  document.getElementById('pdf-processing').style.display = 'block';
+  document.getElementById('pdf-ok').style.display = 'none';
+
+  const prompt = `Você recebeu o PDF de conteúdos/cronograma escolar do ${bimestre} de um aluno do 8º ano.
+Extraia e organize TODOS os conteúdos listados por matéria.
+Responda SOMENTE com JSON válido sem markdown:
+{"subjects":[{"subject":"nome da matéria","topics":"tópicos separados por quebra de linha"}]}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 } },
+            { type: "text", text: prompt }
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    pendingItems = pendingItems.filter(p => p.src !== 'pdf');
+    parsed.subjects.forEach(s => {
+      pendingItems.push({ id: Date.now() + Math.random(), bimestre, subject: s.subject, topics: s.topics, src: 'pdf' });
+    });
+    document.getElementById('pdf-processing').style.display = 'none';
+    document.getElementById('pdf-ok').style.display = 'block';
+    renderPending();
+  } catch (err) {
+    document.getElementById('pdf-processing').style.display = 'none';
+    document.getElementById('pdf-file-row').insertAdjacentHTML('afterend', `<div class="error-box">Erro ao processar PDF: ${err.message}</div>`);
+  }
+}
+
+// MANUAL
+function addManual() {
+  const subject = document.getElementById('admin-subject').value.trim();
+  const topics = document.getElementById('admin-topics').value.trim();
+  const bimestre = document.getElementById('admin-bimestre').value;
+  if (!subject || !topics) { alert('Preencha a matéria e os tópicos!'); return; }
+  pendingItems.push({ id: Date.now(), bimestre, subject, topics, src: 'manual' });
+  document.getElementById('admin-subject').value = '';
+  document.getElementById('admin-topics').value = '';
+  renderPending();
+}
+
+function renderPending() {
+  const sec = document.getElementById('pending-section');
+  const list = document.getElementById('pending-list');
+  if (pendingItems.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = pendingItems.map(item => `
+    <div class="pending-item">
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px">${item.subject}
+          <span class="src-badge ${item.src === 'pdf' ? 'src-pdf' : 'src-manual'}">${item.src === 'pdf' ? '📄 PDF' : '✏️ Manual'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">${item.topics.replace(/\n/g, '<br>')}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="removePending('${item.id}')">✕</button>
+    </div>`).join('');
+}
+
+function removePending(id) {
+  pendingItems = pendingItems.filter(p => String(p.id) !== String(id));
+  renderPending();
+}
+
+function saveAll() {
+  if (pendingItems.length === 0) return;
+  pendingItems.forEach(p => contents.push({ id: p.id, bimestre: p.bimestre, subject: p.subject, topics: p.topics, src: p.src }));
+  localStorage.setItem('estudoquest_v2', JSON.stringify(contents));
+  pendingItems = [];
+  renderPending();
+  removePdf();
+  document.getElementById('save-ok').style.display = 'block';
+  setTimeout(() => document.getElementById('save-ok').style.display = 'none', 2500);
+  renderContentList();
+}
+
+function deleteContent(id) {
+  if (!confirm('Remover este conteúdo?')) return;
+  contents = contents.filter(c => c.id !== id);
+  localStorage.setItem('estudoquest_v2', JSON.stringify(contents));
+  renderContentList();
+}
+
+function renderContentList() {
+  const el = document.getElementById('content-list');
+  if (contents.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>Nenhum conteúdo cadastrado ainda.</div></div>';
+    return;
+  }
+  const grouped = {};
+  contents.forEach(c => { if (!grouped[c.bimestre]) grouped[c.bimestre] = []; grouped[c.bimestre].push(c); });
+  el.innerHTML = Object.entries(grouped).map(([bim, items]) => `
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:800;color:var(--accent4);font-family:'Space Mono',monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">${bim}</div>
+      ${items.map(item => `
+        <div class="card bimestre-card" style="margin-bottom:10px">
+          <div class="bimestre-title">
+            <span>📖 ${item.subject} <span class="src-badge ${item.src === 'pdf' ? 'src-pdf' : 'src-manual'}">${item.src === 'pdf' ? 'PDF' : 'Manual'}</span></span>
+            <button class="btn btn-ghost btn-sm" onclick="deleteContent(${item.id})">🗑️</button>
+          </div>
+          <div class="bimestre-topics">${item.topics.replace(/\n/g, '<br>')}</div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// BIMESTRE SELECT
+function renderBimestreOptions() {
+  const el = document.getElementById('bimestre-options');
+  const bimestres = [...new Set(contents.map(c => c.bimestre))];
+  if (bimestres.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>Nenhum conteúdo cadastrado ainda.<br>Peça para a mãe adicionar no painel! 👩‍💻</div></div>';
+    return;
+  }
+  el.innerHTML = bimestres.map(bim => {
+    const subjects = [...new Set(contents.filter(c => c.bimestre === bim).map(c => c.subject))];
+    return `<div class="bimestre-option" onclick="selectBimestre('${bim}')">
+      <span style="font-size:28px">📚</span>
+      <div>
+        <div style="font-weight:800;font-size:17px">${bim}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">${subjects.join(' · ')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectBimestre(bim) {
+  currentBimestre = bim;
+  document.getElementById('level-bimestre-label').textContent = bim;
+  goTo('levels');
+}
+
+// GAME
+async function startGame(level) {
+  currentLevel = level; currentQ = 0; score = 0; questions = []; answered = false;
+  goTo('game'); updateHeader();
+  const bimestreContents = contents.filter(c => c.bimestre === currentBimestre);
+  const numQ = level === 'easy' ? 5 : level === 'medium' ? 7 : 10;
+  const diffDesc = level === 'easy' ? 'fáceis, conceituais e diretas' : level === 'medium' ? 'de nível médio, com aplicação prática' : 'difíceis, como em provas escolares, com interpretação e raciocínio';
+  const contentText = bimestreContents.map(c => `Matéria: ${c.subject}\nConteúdos:\n${c.topics}`).join('\n\n---\n\n');
+  const prompt = `Você é um gerador de questões de múltipla escolha para um aluno do 8º ano do ensino fundamental brasileiro.
+Crie exatamente ${numQ} questões ${diffDesc} com base nos seguintes conteúdos do ${currentBimestre}:
+${contentText}
+REGRAS: misture as matérias, 4 alternativas por questão, apenas uma correta, explicação curta da resposta correta, linguagem de 8º ano.
+Responda SOMENTE com JSON válido sem markdown:
+{"questions":[{"subject":"matéria","question":"texto","options":["A","B","C","D"],"correct":0,"explanation":"explicação"}]}`;
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    questions = JSON.parse(raw.replace(/```json|```/g, '').trim()).questions;
+    renderQuestion();
+  } catch (err) {
+    document.getElementById('game-body').innerHTML = `
+      <div class="error-box" style="margin-top:40px">❌ Erro ao gerar questões. Verifique sua conexão.<br><br><small>${err.message}</small></div>
+      <div style="margin-top:20px"><button class="btn btn-ghost" onclick="goTo('levels')">← Voltar</button></div>`;
+  }
+}
+
+const subjectColors = { 'Matemática': '#f59e0b', 'Português': '#3b82f6', 'Ciências': '#10b981', 'História': '#ef4444', 'Geografia': '#8b5cf6', 'Inglês': '#06b6d4', 'Arte': '#ec4899', 'Educação Física': '#84cc16' };
+function getSubjectColor(s) { for (const [k, v] of Object.entries(subjectColors)) if (s.toLowerCase().includes(k.toLowerCase())) return v; return '#64748b'; }
+
+function updateHeader() {
+  const total = questions.length || (currentLevel === 'easy' ? 5 : currentLevel === 'medium' ? 7 : 10);
+  document.getElementById('progress-fill').style.width = `${questions.length ? (currentQ / questions.length) * 100 : 0}%`;
+  document.getElementById('q-count').textContent = `${currentQ + 1}/${total}`;
+  document.getElementById('score-badge').textContent = `⭐ ${score}`;
+}
+
+function renderQuestion() {
+  if (currentQ >= questions.length) { showResult(); return; }
+  answered = false;
+  const q = questions[currentQ]; updateHeader();
+  const color = getSubjectColor(q.subject);
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('game-body').innerHTML = `
+    <div class="question-card">
+      <span class="q-subject-badge" style="background:${color}22;color:${color}">📖 ${q.subject}</span>
+      <div class="q-text">${q.question}</div>
+    </div>
+    <div class="options-list">
+      ${q.options.map((opt, i) => `
+        <button class="option-btn" onclick="selectOption(${i})" id="opt-${i}">
+          <span class="option-letter">${letters[i]}</span><span>${opt}</span>
+        </button>`).join('')}
+    </div>
+    <div id="feedback"></div>
+    <div class="next-btn-wrap" id="next-wrap" style="display:none">
+      <button class="btn btn-primary" onclick="nextQuestion()" style="padding:12px 32px;font-size:16px">
+        ${currentQ < questions.length - 1 ? 'Próxima →' : 'Ver resultado 🏆'}
+      </button>
+    </div>`;
+}
+
+function selectOption(idx) {
+  if (answered) return; answered = true;
+  const q = questions[currentQ]; const ok = idx === q.correct;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    if (i === idx && !ok) btn.classList.add('wrong');
+  });
+  if (ok) { score++; document.getElementById('score-badge').textContent = `⭐ ${score}`; spawnStar(); }
+  document.getElementById('feedback').innerHTML = `<div class="feedback-box ${ok ? 'feedback-correct' : 'feedback-wrong'}">
+    ${ok ? '✅ Correto!' : '❌ Quase! A resposta certa é <strong>' + ['A','B','C','D'][q.correct] + '</strong>.'} ${q.explanation}
+  </div>`;
+  document.getElementById('next-wrap').style.display = 'flex';
+}
+
+function nextQuestion() { currentQ++; renderQuestion(); updateHeader(); }
+
+function spawnStar() {
+  const el = document.createElement('div'); el.className = 'star-burst'; el.textContent = '⭐';
+  el.style.left = (Math.random() * 60 + 20) + 'vw'; el.style.top = '50vh';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+}
+
+function showResult() {
+  const total = questions.length, pct = (score / total) * 100;
+  const [emoji, title, stars] = pct === 100 ? ['🏆', 'Perfeito!', '⭐⭐⭐'] : pct >= 70 ? ['😄', 'Muito bem!', '⭐⭐'] : pct >= 40 ? ['🙂', 'Bom esforço!', '⭐'] : ['💪', 'Continue tentando!', '💫'];
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').textContent = `${score}/${total}`;
+  document.getElementById('result-detail').textContent = `Você acertou ${score} de ${total} questões`;
+  goTo('result');
+}
+
+function confirmQuit() { if (confirm('Sair do jogo? Seu progresso será perdido.')) goTo('levels'); }
+</script>
+</body>
+</html>
